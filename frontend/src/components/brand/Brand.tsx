@@ -13,7 +13,7 @@ export function BrandMark({ className }: { className?: string }) {
 
 export function Brand() {
   return (
-    <Link to="/" aria-label="English Auction — home" className="focus-ring group flex items-center gap-3 rounded-lg">
+    <Link to="/" className="focus-ring group flex items-center gap-3 rounded-lg">
       <BrandMark className="size-10 text-champagne-300 transition-colors duration-300 group-hover:text-champagne-200" />
       <span className="leading-none">
         <span className="block font-display text-[1.3rem] tracking-[-0.02em] text-cream-50">
