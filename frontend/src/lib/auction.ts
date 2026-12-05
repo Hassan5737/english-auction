@@ -74,4 +74,16 @@ export function hasBids(highestBidder: `0x${string}` | undefined): boolean {
   return Boolean(highestBidder && highestBidder !== zeroAddress)
 }
 
+/** Parse a user-typed ETH string without throwing; empty or invalid input returns undefined. */
+export function tryParseEther(value: string): bigint | undefined {
+  const trimmed = value.trim()
+  if (!trimmed) return undefined
+  try {
+    const amount = parseEther(trimmed)
+    return amount > 0n ? amount : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export const ZERO_ADDRESS = zeroAddress

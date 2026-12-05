@@ -17,7 +17,7 @@ const utcShortDate = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 })
 
-export function formatEth(value: bigint, maximumFractionDigits = 6): string {
+export function formatEth(value: bigint, maximumFractionDigits = 18): string {
   const raw = formatEther(value)
   const [whole, fraction = ''] = raw.split('.')
   const trimmed = fraction.slice(0, maximumFractionDigits).replace(/0+$/, '')

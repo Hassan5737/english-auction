@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { Badge } from '../ui/Badge'
 import { Brand } from '../brand/Brand'
+import { WalletButton } from '../wallet/WalletButton'
 import { cn } from '../../lib/cn'
 
 const navItems = [
@@ -46,6 +47,7 @@ export function SiteHeader() {
           <Badge tone="sage" dot className="whitespace-nowrap">
             Sepolia
           </Badge>
+          <WalletButton />
         </div>
       </div>
     </header>

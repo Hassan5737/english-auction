@@ -174,8 +174,21 @@ async function fetchEventsFromBlockscout(): Promise<AuctionEvent[]> {
  * The auction is read straight from the public RPC. Historic logs are pruned by
  * some public nodes, so a full deploy-block scan falls back to the Blockscout
  * explorer index for the same address and range.
+ *
+ * No auction event can exist before start(): the constructor emits nothing and
+ * every other event is gated by started. Skipping the log scan in that state is
+ * both exact and avoids hitting pruned-history errors for a query that cannot
+ * return anything.
  */
 export async function fetchAuctionEvents(): Promise<AuctionEvent[]> {
+  const started = await publicClient.readContract({
+    address: AUCTION_ADDRESS,
+    abi: englishAuctionAbi,
+    functionName: 'started',
+  })
+
+  if (!started) return []
+
   try {
     return await fetchEventsFromRpc()
   } catch (rpcError) {

@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import type { ReactNode } from 'react'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useAuctionState, useNftCollection } from '../hooks/useAuction'
 import { useNftMetadata } from '../lib/nft'
@@ -18,55 +17,10 @@ import { Badge } from '../components/ui/Badge'
 import { Card } from '../components/ui/Card'
 import { ArrowIcon, ExternalIcon } from '../components/ui/Button'
 import { AuctionTimeline } from '../components/auction/AuctionTimeline'
+import { ActionPanel } from '../components/auction/ActionPanel'
 import { Countdown } from '../components/auction/Countdown'
 import { NftArtwork } from '../components/auction/NftArtwork'
 import { StatusBadge } from '../components/auction/StatusBadge'
-
-function CheckIcon({ state }: { state: 'done' | 'pending' | 'blocked' }) {
-  if (state === 'done') {
-    return (
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-sage-400/35 bg-sage-400/10 text-sage-300">
-        <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3" fill="none">
-          <path d="m2.5 6.2 2.2 2.2 4.8-4.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-    )
-  }
-  if (state === 'blocked') {
-    return (
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-coral-400/35 bg-coral-400/10 text-coral-300">
-        <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3" fill="none">
-          <path d="m3 3 6 6M9 3 3 9" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
-      </span>
-    )
-  }
-  return (
-    <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-cream-100/15 bg-cream-100/[0.04] text-cream-500">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-    </span>
-  )
-}
-
-function ChecklistRow({
-  state,
-  title,
-  children,
-}: {
-  state: 'done' | 'pending' | 'blocked'
-  title: string
-  children: ReactNode
-}) {
-  return (
-    <li className="flex gap-3">
-      <CheckIcon state={state} />
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-cream-100">{title}</p>
-        <div className="mt-1 text-xs leading-5 text-cream-400">{children}</div>
-      </div>
-    </li>
-  )
-}
 
 export function AuctionPage() {
   useDocumentTitle('The saleroom — English Auction')
@@ -94,10 +48,6 @@ export function AuctionPage() {
   const endAtText = auction.endAt !== undefined && auction.endAt > 0n ? formatUtcDateTime(auction.endAt) : null
   const startEvent = eventState.events.find((event) => event.type === 'Start')
   const startAtText = startEvent?.timestamp ? formatUtcDateTime(startEvent.timestamp) : null
-
-  const ownerIsSeller = Boolean(
-    nftState.owner && auction.seller && nftState.owner.toLowerCase() === auction.seller.toLowerCase(),
-  )
   const ownerInEscrow = Boolean(
     nftState.owner && nftState.owner.toLowerCase() === appConfig.auctionAddress.toLowerCase(),
   )
@@ -401,60 +351,9 @@ export function AuctionPage() {
             </p>
           </Card>
 
-          {status === 'not-started' ? (
-            <Card>
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="eyebrow text-cream-500">Seller readiness</p>
-                  <h2 className="mt-2 font-display text-xl text-cream-50">Before the clock starts</h2>
-                </div>
-                <Badge tone="neutral">One-way</Badge>
-              </div>
+          <ActionPanel auction={auction} nftState={nftState} />
 
-              <ul className="mt-5 space-y-4">
-                <ChecklistRow state={auction.seller ? 'done' : 'pending'} title="Seller address is set">
-                  {auction.seller ? (
-                    <AddressLink
-                      address={auction.seller}
-                      href={links.etherscanAddress(auction.seller)}
-                      label={formatAddress(auction.seller)}
-                      className="text-cream-300"
-                    />
-                  ) : (
-                    'Reading the contract…'
-                  )}
-                </ChecklistRow>
-                <ChecklistRow
-                  state={nftState.owner === undefined ? 'pending' : ownerIsSeller ? 'done' : 'blocked'}
-                  title="NFT is in the seller's wallet"
-                >
-                  {nftState.owner === undefined
-                    ? 'Reading ownerOf…'
-                    : ownerIsSeller
-                      ? 'ownerOf returns the seller address.'
-                      : `ownerOf returns ${formatAddress(nftState.owner)}. Start would revert until the NFT is back with the seller.`}
-                </ChecklistRow>
-                <ChecklistRow
-                  state={nftState.approved === undefined ? 'pending' : nftState.isAuctionApproved ? 'done' : 'blocked'}
-                  title="Auction may move token #0"
-                >
-                  {nftState.approved === undefined
-                    ? 'Reading approvals…'
-                    : nftState.isAuctionApproved
-                      ? 'The auction is approved for this token or for all of the seller’s tokens.'
-                      : 'No approval yet. The seller must call approve or setApprovalForAll before start().'}
-                </ChecklistRow>
-                <ChecklistRow state="pending" title="Starting is irreversible">
-                  start() transfers the NFT into the contract for the full seven days. There is no cancel function.
-                </ChecklistRow>
-              </ul>
-
-              <p className="mt-5 rounded-lg border border-cream-100/10 bg-ink-950/35 px-3.5 py-3 text-xs leading-5 text-cream-500">
-                Wallet actions arrive with the connected bid panel. The checklist itself is read-only and safe to
-                inspect.
-              </p>
-            </Card>
-          ) : (
+          {status !== undefined && status !== 'not-started' ? (
             <Card>
               <p className="eyebrow text-cream-500">Settlement</p>
               <h2 className="mt-2 font-display text-xl text-cream-50">
@@ -499,7 +398,7 @@ export function AuctionPage() {
                 {ownerInEscrow ? 'The auction contract currently holds the NFT.' : ownerLabel}
               </div>
             </Card>
-          )}
+          ) : null}
 
           <Card quiet>
             <div className="flex items-start justify-between gap-4">
