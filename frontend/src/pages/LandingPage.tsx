@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { appConfig } from '../config'
 import { formatAddress, formatEthWithSymbol, formatUtcDateTime } from '../lib/format'
+import { custodyLabel } from '../lib/auctionDisplay'
 import { links } from '../lib/links'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useAuctionState, useNftCollection } from '../hooks/useAuction'
@@ -21,32 +22,6 @@ const statusCopy = {
     'The clock has run out. Settlement is permissionless: anyone can call end() to deliver the lot and release the winning bid.',
   settled: 'Settled. The contract has transferred the lot and the winning bid according to its own rules.',
 } as const
-
-function sameAddress(a?: string, b?: string): boolean {
-  return Boolean(a && b && a.toLowerCase() === b.toLowerCase())
-}
-
-function custodyLabel({
-  owner,
-  seller,
-  auction,
-  highestBidder,
-  started,
-  ended,
-}: {
-  owner?: string
-  seller?: string
-  auction: string
-  highestBidder?: string
-  started?: boolean
-  ended?: boolean
-}): string {
-  if (!owner) return 'Reading custody from the NFT'
-  if (sameAddress(owner, auction)) return 'Held in escrow by the auction contract'
-  if (ended && sameAddress(owner, highestBidder)) return 'Transferred to the winning bidder'
-  if (sameAddress(owner, seller)) return started ? 'Returned to the seller' : 'Still held by the seller'
-  return 'Held by another account'
-}
 
 function Rule({ children }: { children: ReactNode }) {
   return (
